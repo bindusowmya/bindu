@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Platform</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#f0f2f5;
+        margin:0;
+        padding:20px;
+    }
+
+    .container{
+        max-width:900px;
+        margin:auto;
+    }
+
+    .card{
+        background:white;
+        padding:15px;
+        margin-bottom:20px;
+        border-radius:10px;
+        box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    h2{
+        color:#333;
+    }
+
+    textarea, input{
+        width:100%;
+        padding:10px;
+        margin-top:10px;
+        border:1px solid #ccc;
+        border-radius:5px;
+    }
+
+    button{
+        padding:10px 15px;
+        background:#1877f2;
+        color:white;
+        border:none;
+        border-radius:5px;
+        cursor:pointer;
+        margin-top:10px;
+    }
+
+    button:hover{
+        background:#0d65d9;
+    }
+
+    .post{
+        border:1px solid #ddd;
+        padding:10px;
+        margin-top:10px;
+        border-radius:5px;
+    }
+
+    .chat-box{
+        height:200px;
+        overflow-y:auto;
+        border:1px solid #ddd;
+        padding:10px;
+        background:#fafafa;
+    }
+
+    .notification{
+        background:#fff3cd;
+        padding:8px;
+        margin:5px 0;
+        border-radius:5px;
+    }
+
+    .comment{
+        margin-left:15px;
+        color:#555;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Notifications -->
+    <div class="card">
+        <h2>Notifications</h2>
+        <div id="notifications"></div>
+    </div>
+
+    <!-- Create Post -->
+    <div class="card">
+        <h2>Create Post</h2>
+        <textarea id="postText" placeholder="What's on your mind?"></textarea>
+        <button onclick="createPost()">Post</button>
+    </div>
+
+    <!-- Posts -->
+    <div class="card">
+        <h2>Posts</h2>
+        <div id="posts"></div>
+    </div>
+
+    <!-- Chat -->
+    <div class="card">
+        <h2>Chat</h2>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <input type="text" id="chatInput" placeholder="Type a message">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+
+function addNotification(message){
+    let notificationArea = document.getElementById("notifications");
+
+    let div = document.createElement("div");
+    div.className = "notification";
+    div.innerText = message;
+
+    notificationArea.prepend(div);
+}
+
+function createPost(){
+
+    let text = document.getElementById("postText").value;
+
+    if(text.trim() === ""){
+        alert("Enter a post!");
+        return;
+    }
+
+    let posts = document.getElementById("posts");
+
+    let post = document.createElement("div");
+    post.className = "post";
+
+    post.innerHTML = `
+        <p>${text}</p>
+
+        <button onclick="likePost(this)">👍 Like (<span>0</span>)</button>
+
+        <div style="margin-top:10px;">
+            <input type="text" placeholder="Write a comment">
+            <button onclick="addComment(this)">Comment</button>
+        </div>
+
+        <div class="comments"></div>
+    `;
+
+    posts.prepend(post);
+
+    document.getElementById("postText").value = "";
+
+    addNotification("New post created");
+}
+
+function likePost(button){
+
+    let count = button.querySelector("span");
+    count.innerText = parseInt(count.innerText) + 1;
+
+    addNotification("Someone liked a post");
+}
+
+function addComment(button){
+
+    let input = button.previousElementSibling;
+
+    if(input.value.trim() === "") return;
+
+    let commentsDiv =
+        button.parentElement.nextElementSibling;
+
+    let comment = document.createElement("div");
+    comment.className = "comment";
+    comment.innerText = "💬 " + input.value;
+
+    commentsDiv.appendChild(comment);
+
+    addNotification("New comment added");
+
+    input.value = "";
+}
+
+function sendMessage(){
+
+    let input = document.getElementById("chatInput");
+
+    if(input.value.trim() === "") return;
+
+    let chatBox = document.getElementById("chatBox");
+
+    let msg = document.createElement("p");
+    msg.innerHTML = "<strong>You:</strong> " + input.value;
+
+    chatBox.appendChild(msg);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    addNotification("New chat message");
+
+    input.value = "";
+}
+
+</script>
+
+</body>
+</html>
